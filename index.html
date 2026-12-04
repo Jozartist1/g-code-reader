@@ -1898,7 +1898,7 @@ var G = {
   98:["Cycle returns high","After a drilling cycle, the tool pulls back to the height it started the cycle at."],
   99:["Cycle returns to R","After a drilling cycle, the tool pulls back only to the R height. Faster when holes are close together."]
 };
-var M = {
+var MCODES = {
   0:["Program stop","Stops the program. Press Cycle Start to keep going."],
   1:["Optional stop","Stops only if the Optional Stop switch is on. Otherwise the machine runs past it."],
   3:["Spindle on — clockwise","Starts the spindle turning clockwise at the S speed. The normal cutting direction."],
@@ -1935,7 +1935,7 @@ function describeWord(letter, rawNum){
   var numStr = rawNum.replace(/^[+-]/,"");
   var n = parseInt(numStr,10);
   if(letter==="G" && G.hasOwnProperty(n)) return {title:"G"+n+" — "+G[n][0], body:G[n][1], known:true};
-  if(letter==="M" && M.hasOwnProperty(n)) return {title:"M"+n+" — "+M[n][0], body:M[n][1], known:true};
+  if(letter==="M" && MCODES.hasOwnProperty(n)) return {title:"M"+n+" — "+MCODES[n][0], body:MCODES[n][1], known:true};
   if(letter==="G"||letter==="M") return {title:letter+n, body:"Not in the list on this page. No meaning is guessed — check the Haas manual or ask your instructor.", known:false};
   if(LETTERS.hasOwnProperty(letter)) return {title:letter+" — "+LETTERS[letter][0], body:LETTERS[letter][1]+" Value on this line: "+rawNum.replace(/\.$/,"")+".", known:true};
   return {title:letter+rawNum, body:"Not in the list on this page. No meaning is guessed — check the Haas manual or ask your instructor.", known:false};
@@ -3415,7 +3415,7 @@ function handleCodeTap(wi){
 function shortNameFor(letter, num){
   var n=parseInt(String(num).replace(/^[+-]/,""),10);
   if(letter==="G" && G.hasOwnProperty(n)) return G[n][0];
-  if(letter==="M" && M.hasOwnProperty(n)) return M[n][0];
+  if(letter==="M" && MCODES.hasOwnProperty(n)) return MCODES[n][0];
   if(LETTERS.hasOwnProperty(letter)) return LETTERS[letter][0];
   return null;
 }
@@ -3428,7 +3428,7 @@ function makeChoices(correct, letter){
   var same=[], other=[];
   function add(name, group){ if(name && name!==correct && same.indexOf(name)<0 && other.indexOf(name)<0) group.push(name); }
   Object.keys(G).forEach(function(k){ add(G[k][0], letter==="G"?same:other); });
-  Object.keys(M).forEach(function(k){ add(M[k][0], letter==="M"?same:other); });
+  Object.keys(MCODES).forEach(function(k){ add(MCODES[k][0], letter==="M"?same:other); });
   Object.keys(LETTERS).forEach(function(k){ add(LETTERS[k][0], (letter!=="G"&&letter!=="M")?same:other); });
   var picks=shuffled(same).slice(0,3);
   if(picks.length<3) picks=picks.concat(shuffled(other).slice(0,3-picks.length));
@@ -3863,7 +3863,7 @@ document.getElementById("programToRun").addEventListener("click", function(){ se
 function buildLookup(){
   var rows=[];
   Object.keys(G).sort(function(a,b){return a-b;}).forEach(function(k){rows.push(["G"+k, G[k][0]+" — "+G[k][1]]);});
-  Object.keys(M).sort(function(a,b){return a-b;}).forEach(function(k){rows.push(["M"+k, M[k][0]+" — "+M[k][1]]);});
+  Object.keys(MCODES).sort(function(a,b){return a-b;}).forEach(function(k){rows.push(["M"+k, MCODES[k][0]+" — "+MCODES[k][1]]);});
   Object.keys(LETTERS).forEach(function(k){rows.push([k, LETTERS[k][0]+" — "+LETTERS[k][1]]);});
   var body=document.getElementById("lookupBody");
   body.innerHTML=rows.map(function(r){return '<tr data-text="'+esc((r[0]+" "+r[1]).toLowerCase())+'"><td class="code">'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>';}).join("");
